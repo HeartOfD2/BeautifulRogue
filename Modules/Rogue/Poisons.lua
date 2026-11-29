@@ -549,7 +549,15 @@ function el:Draw()
     local inCombat = UnitAffectingCombat("player") and true or false
     local warn = Rogue:Settings().poisonWarn ~= false
     local lowAt = Rogue:PoisonWarnMinutes()
-    self.blink = Rogue:PoisonBlinkOn()
+    local blink = Rogue:PoisonBlinkOn()
+    if self.blink ~= blink then
+        -- the animation stops where it was: values fully visible again, the stone outlines painted anew
+        self.blink = blink
+        for _, hand in ipairs(HAND_LIST) do
+            self.tiles[hand].value:SetAlpha(1)
+            if self.stones[hand] then self.stones[hand].dAlert = nil end
+        end
+    end
     local noPoison = UnitLevel("player") < 20   -- poisons come at level 20 (stones work from level 1)
     local now = GetTime()
     local animating = false

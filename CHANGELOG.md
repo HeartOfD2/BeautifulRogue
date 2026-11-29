@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.2 (2026-11-29)
+
+- Fixed: the order of the cooldown icons fell back to the default at every login or reload; it now stays as you set it.
+- Fixed: Cold Blood (and other abilities whose cooldown starts once their effect is used up) never showed its cooldown. The icon now keeps the active look while the effect waits and shows the cooldown as soon as it is used.
+- Fixed: turning "Blink" off during a poison or stone warning no longer leaves the tile half faded.
+- Fixed: a typo in a placeholder of your own rogue macro text ({r:...}, {p:...}) now blocks saving instead of going into the game.
+- Fixed: bar textures added by other addons after login show up in the texture list.
+
 ## 1.13.1 (2026-11-23)
 
 - **Fix:** the What's new window opened behind the settings window ("Show now" on the Modules page); it now stays in front.

@@ -135,6 +135,7 @@ local function Textures()
 end
 -- the list for the layout page: { key, label } (nil without EllesmereUI)
 function ns.BarTextureList()
+    texCache = nil   -- the menu opens: textures registered since then show up too
     local t = Textures()
     if not t then return nil end
     local items = {}
@@ -146,6 +147,10 @@ ns.BAR_TEXTURE_DEFAULT = TEXTURE_DEFAULT
 local function ApplyTexture(key, bar)
     local t = Textures()
     local k = HUD:Get(key, "texture") or TEXTURE_DEFAULT
+    if t and not t.tex[k] then   -- registered after the list was built: build it again once
+        texCache = nil
+        t = Textures()
+    end
     local path = t and t.tex[k] or ns.WHITE
     bar:SetStatusBarTexture(path)
     bar:GetStatusBarTexture():SetDrawLayer("ARTWORK", 1)

@@ -10,6 +10,17 @@ local Settings, IGAP = CD.Settings, CD.IGAP
 -- ---------------------------------------------------------------------------
 -- Order and bars
 -- ---------------------------------------------------------------------------
+-- an own entry ("item:123", "spell:123"); spellbook finds are "book:123"
+local function IsCustomKey(k)
+    local prefix = k:match("^(%a+):%d+$")
+    return prefix ~= nil and prefix ~= "book"
+end
+
+-- The saved order keeps keys whose entry does not exist right now: at login the
+-- HUD lays out before the entries are built, the spellbook and the modules add
+-- theirs later, and an ability may be unlearned for a while. Dropping them would
+-- put them back at their default place. Only removed own entries leave the list.
+-- Callers skip keys without an entry.
 function CD:Order()
     local defaults = {}
     for _, s in ipairs(self.specials) do defaults[#defaults + 1] = s.key end
@@ -18,18 +29,23 @@ function CD:Order()
         if ns.KnowsAny(s.ids) then defaults[#defaults + 1] = s.key end
     end
     for _, k in ipairs(self.bookKeys) do defaults[#defaults + 1] = k end
-    for _, k in ipairs(Settings().custom) do defaults[#defaults + 1] = k end
-    local valid = {}
-    for _, k in ipairs(defaults) do valid[k] = self.entries[k] ~= nil end
+    local custom = {}
+    for _, k in ipairs(Settings().custom) do
+        defaults[#defaults + 1] = k
+        custom[k] = true
+    end
     local order, seen = {}, {}
     local saved = Settings().order
     if type(saved) == "table" then
         for _, k in ipairs(saved) do
-            if valid[k] and not seen[k] then seen[k] = true order[#order + 1] = k end
+            if type(k) == "string" and not seen[k] and (custom[k] or not IsCustomKey(k)) then
+                seen[k] = true
+                order[#order + 1] = k
+            end
         end
     end
     for _, k in ipairs(defaults) do
-        if valid[k] and not seen[k] then seen[k] = true order[#order + 1] = k end
+        if self.entries[k] and not seen[k] then seen[k] = true order[#order + 1] = k end
     end
     Settings().order = order
     return order
@@ -122,12 +138,13 @@ function CD:SetBar(key, bar)
 end
 
 -- move within its own bar: swap with the nearest entry on the same bar
+-- (saved keys without an entry right now stay where they are)
 function CD:Move(key, dir)
     local order = self:Order()
     local i = ns.IndexOf(order, key)
     if not i then return end
     local bar, j = self:Bar(key), i + dir
-    while order[j] and self:Bar(order[j]) ~= bar do j = j + dir end
+    while order[j] and (not self.entries[order[j]] or self:Bar(order[j]) ~= bar) do j = j + dir end
     if not order[j] then return end
     order[i], order[j] = order[j], order[i]
     HUD:ApplyLayout()

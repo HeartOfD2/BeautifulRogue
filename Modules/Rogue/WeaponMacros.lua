@@ -180,6 +180,7 @@ local function FillText(def, text, ctx)
     for line in ((text or ""):gsub("\r", "") .. "\n"):gmatch("(.-)\n") do
         local empty = false
         line = line:gsub("{([rRpP]):(%a+)}", function(kind, arg)
+            local code = "{" .. kind .. ":" .. arg .. "}"
             if kind == "r" or kind == "R" then
                 hands = hands or { Hands(def, ctx) }
                 arg = arg:lower()
@@ -190,10 +191,15 @@ local function FillText(def, text, ctx)
                     if hands[2] == "" then empty = true end
                     return hands[2]
                 end
+                -- an unknown one would go into the game as it is
+                reason = reason or L["no value for %s"]:format(code)
                 return nil
             end
             local hand = arg:upper()
-            if not Rogue.HANDS[hand] then return nil end
+            if not Rogue.HANDS[hand] then
+                reason = reason or L["no value for %s"]:format(code)
+                return nil
+            end
             local _, id, key = Rogue:MacroPoison(hand)
             if id then return "item:" .. id end
             reason = reason or L["no %s in the bags"]:format(Rogue:PoisonName(key))

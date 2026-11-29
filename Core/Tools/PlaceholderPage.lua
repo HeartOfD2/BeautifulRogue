@@ -84,10 +84,10 @@ local function BuildPage(p)
     gearBox:SetSize(W, -GY + 22)
 
     -- own placeholders
-    local c = customBox
+    local box = customBox
     customBox:SetSize(W, 18 + CUSTOM_ROWS * ROW)
-    UI.Label(c, L["YOUR PLACEHOLDERS"], 0, 0)
-    local list = CreateFrame("Frame", nil, c)
+    UI.Label(box, L["YOUR PLACEHOLDERS"], 0, 0)
+    local list = CreateFrame("Frame", nil, box)
     list:SetPoint("TOPLEFT", 0, -18)
     list:SetSize(W, CUSTOM_ROWS * ROW)
     list:EnableMouseWheel(true)
@@ -172,7 +172,7 @@ local function BuildPage(p)
     end
     list:SetScript("OnMouseWheel", function(_, delta) scroll = scroll - delta Render() end)
 
-    local add = UI.Button(c, 130, "+  " .. L["Placeholder"], function()
+    local add = UI.Button(box, 130, "+  " .. L["Placeholder"], function()
         local all, n = Placeholders.Custom(), 1
         while Placeholders.FindCustom(L["name"] .. n) do n = n + 1 end
         all[#all + 1] = { name = L["name"] .. n, value = "" }

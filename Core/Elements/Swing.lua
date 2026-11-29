@@ -118,11 +118,17 @@ end
 
 -- a thrown weapon in the ranged slot: it has no auto-repeat spell, so "attacking" cannot be told for it
 local THROWN = (Enum and Enum.ItemWeaponSubclass and Enum.ItemWeaponSubclass.Thrown) or 16
+local thrownID, thrownIs   -- the answer for the item in the ranged slot, asked again only when that item changes
 local function RangedIsThrown()
     local id = GetInventoryItemID and GetInventoryItemID("player", 18)
-    if not (id and C_Item and C_Item.GetItemInfoInstant) then return false end
-    local ok, _, _, _, _, _, classID, subID = pcall(C_Item.GetItemInfoInstant, id)
-    return ok and classID == WEAPON_CLASS and subID == THROWN
+    if id == thrownID then return thrownIs end
+    local is = false
+    if id and C_Item and C_Item.GetItemInfoInstant then
+        local ok, _, _, _, _, _, classID, subID = pcall(C_Item.GetItemInfoInstant, id)
+        is = ok and classID == WEAPON_CLASS and subID == THROWN or false
+    end
+    thrownID, thrownIs = id, is
+    return is
 end
 
 -- is this bar's kind of attack switched on? (auto attack for melee, Auto Shot / Shoot for ranged)

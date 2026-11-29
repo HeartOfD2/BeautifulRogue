@@ -190,7 +190,8 @@ function CD:Start(e, id)
         if e.dur then
             CD.SetState(e, "buff")
             e.frame.cd:SetCooldown(GetTime(), e.dur)   -- the buff time: our own plain numbers
-        else
+        elseif not CD.BeginWaiting(e, id) then
+            -- (Cold Blood ...: BeginWaiting holds the swipe until the effect is used up)
             CD.SetState(e, "cooldown")
             Apply(e, id)
         end
@@ -206,8 +207,11 @@ function CD:Sync(onlyNew)
         if e.kind ~= "special" and not e.itemID and e.state == "ready" and self:IsAvailable(e) then
             if not onlyNew or not e.synced then
                 e.synced = true
-                if Apply(e) then e.frame.running = true end
-                self:ShowLook(e)
+                -- cast before a reload and not used yet: active look, the swipe follows
+                if not CD.BeginWaiting(e) then
+                    if Apply(e) then e.frame.running = true end
+                    self:ShowLook(e)
+                end
             end
         end
     end
@@ -219,3 +223,49 @@ function CD.ItemSwipe(e)
 end
 
 CD.Apply = Apply   -- also used by the icon state machine in Cooldowns.lua
+
+-- ---------------------------------------------------------------------------
+-- Abilities whose cooldown starts only once their effect is used up (Cold
+-- Blood, Presence of Mind, Stealth ...): until then the game reports the
+-- cooldown as not enabled (isEnabled = false; plain also in combat).
+-- The icon keeps the active look meanwhile; when the game enables the
+-- cooldown (SPELL_UPDATE_COOLDOWN, the buff leaving), the swipe starts.
+-- ---------------------------------------------------------------------------
+local waiting = {}   -- entry -> true
+
+local function WaitsForUse(e, id)
+    if e.itemID or e.kind == "special" or not (C_Spell and C_Spell.GetSpellCooldown) then return false end
+    id = id or CD:SpellID(e)
+    if not id then return false end
+    local ok, info = pcall(C_Spell.GetSpellCooldown, id)
+    if not ok or type(info) ~= "table" then return false end
+    local enabled = info.isEnabled
+    if ns.IsSecret(enabled) then return false end
+    return enabled == false
+end
+
+local function StartWaiting(e)
+    waiting[e] = true
+    e.waiting = true
+    if e.frame.cd.Clear then e.frame.cd:Clear() end
+    CD.SetState(e, "buff")
+end
+
+-- true when the entry now waits for its effect to be used (CD:Start, CD:Sync)
+function CD.BeginWaiting(e, id)
+    if not WaitsForUse(e, id) then return false end
+    StartWaiting(e)
+    return true
+end
+
+function CD:CheckWaiting()
+    if not next(waiting) then return end
+    for e in pairs(waiting) do
+        if not WaitsForUse(e, e.castID) then
+            waiting[e] = nil
+            e.waiting = nil
+            CD.SetState(e, "cooldown")
+            if not Apply(e, e.castID) then CD.SetState(e, "ready") end
+        end
+    end
+end

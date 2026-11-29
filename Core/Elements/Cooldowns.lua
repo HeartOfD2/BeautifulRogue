@@ -71,6 +71,7 @@ function CD.SetState(e, st)
 end
 
 local function Finish(e)
+    if e.waiting then return end   -- effect not used yet: CD:CheckWaiting starts the cooldown
     if e.state == "buff" and not e.itemID then
         -- the buff is over: now the ability's own cooldown
         CD.SetState(e, "cooldown")

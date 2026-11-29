@@ -33,7 +33,13 @@ ns.RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player", function(_, _, _, spe
     ns.Fire("PLAYER_CAST", spellID)
 end)
 
-ns.RegisterUnitEvent("UNIT_AURA", "player", function() if ns.ready then CD:CheckLockouts() end end)
+ns.RegisterUnitEvent("UNIT_AURA", "player", function()
+    if not ns.ready then return end
+    CD:CheckLockouts()
+    CD:CheckWaiting()
+end)
+-- Cold Blood ...: the game enables the cooldown once the effect is used up
+ns.RegisterEvent("SPELL_UPDATE_COOLDOWN", function() if ns.ready then CD:CheckWaiting() end end)
 ns.On("LOGIN", function() CD:CheckLockouts() end)
 
 local function SpellsChanged()
