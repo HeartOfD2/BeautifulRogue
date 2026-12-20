@@ -429,7 +429,7 @@ function UI.Check(parent)
     c.mark = c:CreateTexture(nil, "ARTWORK")
     c.mark:SetPoint("TOPLEFT", 3, -3)
     c.mark:SetPoint("BOTTOMRIGHT", -3, 3)
-    ns.Color(c.mark, T.accent)
+    ns.Color(c.mark, T.accentFg)
     function c:SetOn(on) self.on = on and true or false self.mark:SetShown(self.on) end
     function c:IsOn() return self.on end
     c:SetOn(false)
@@ -672,7 +672,7 @@ function UI.Segmented(parent, items, get, set, width)
         for _, b in ipairs(self.buttons) do
             local on = b.value == cur
             b:SetAccent(on)
-            ns.SetColor(b.text, on and T.accent or T.text)
+            ns.SetColor(b.text, on and T.accentFg or T.text)
         end
     end
     return seg

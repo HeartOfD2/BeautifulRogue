@@ -596,7 +596,7 @@ local function BuildLayout(p)
             for i, b in ipairs(rateBtns) do
                 local on = math.abs(ns.RANGE_RATES[i][1] - cur) < 1e-3
                 b:SetAccent(on)
-                b.text:SetTextColor(unpack(on and T.accent or T.text))
+                b.text:SetTextColor(unpack(on and T.accentFg or T.text))
             end
         end
         local rateW = (INS_W - 4 * 4) / #ns.RANGE_RATES

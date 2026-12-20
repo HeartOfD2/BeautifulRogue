@@ -233,15 +233,19 @@ CD.Apply = Apply   -- also used by the icon state machine in Cooldowns.lua
 -- ---------------------------------------------------------------------------
 local waiting = {}   -- entry -> true
 
+-- true: waits (isEnabled == false), false: enabled, nil: unknown (secret value,
+-- error, no data)
 local function WaitsForUse(e, id)
     if e.itemID or e.kind == "special" or not (C_Spell and C_Spell.GetSpellCooldown) then return false end
     id = id or CD:SpellID(e)
     if not id then return false end
     local ok, info = pcall(C_Spell.GetSpellCooldown, id)
-    if not ok or type(info) ~= "table" then return false end
+    if not ok or type(info) ~= "table" then return nil end
     local enabled = info.isEnabled
-    if ns.IsSecret(enabled) then return false end
-    return enabled == false
+    if ns.IsSecret(enabled) then return nil end
+    if enabled == false then return true end
+    if enabled == true then return false end
+    return nil
 end
 
 local function StartWaiting(e)
@@ -251,9 +255,15 @@ local function StartWaiting(e)
     CD.SetState(e, "buff")
 end
 
+-- an entry that is removed (or no longer available) stops waiting
+function CD.ClearWaiting(e)
+    waiting[e] = nil
+    e.waiting = nil
+end
+
 -- true when the entry now waits for its effect to be used (CD:Start, CD:Sync)
 function CD.BeginWaiting(e, id)
-    if not WaitsForUse(e, id) then return false end
+    if WaitsForUse(e, id) ~= true then return false end
     StartWaiting(e)
     return true
 end
@@ -261,7 +271,10 @@ end
 function CD:CheckWaiting()
     if not next(waiting) then return end
     for e in pairs(waiting) do
-        if not WaitsForUse(e, e.castID) then
+        if CD.entries[e.key] ~= e or not CD:IsAvailable(e) then
+            waiting[e] = nil
+            e.waiting = nil
+        elseif WaitsForUse(e, e.castID) == false then
             waiting[e] = nil
             e.waiting = nil
             CD.SetState(e, "cooldown")

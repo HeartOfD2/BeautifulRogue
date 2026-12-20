@@ -10,6 +10,7 @@ local Settings, IGAP = CD.Settings, CD.IGAP
 -- ---------------------------------------------------------------------------
 -- Order and bars
 -- ---------------------------------------------------------------------------
+local function IsBookKey(key) return key:sub(1, 5) == "book:" end
 -- an own entry ("item:123", "spell:123"); spellbook finds are "book:123"
 local function IsCustomKey(k)
     local prefix = k:match("^(%a+):%d+$")
@@ -19,7 +20,8 @@ end
 -- The saved order keeps keys whose entry does not exist right now: at login the
 -- HUD lays out before the entries are built, the spellbook and the modules add
 -- theirs later, and an ability may be unlearned for a while. Dropping them would
--- put them back at their default place. Only removed own entries leave the list.
+-- put them back at their default place. Only removed own entries leave the list,
+-- and stale "book:" keys once the spellbook scan has completed.
 -- Callers skip keys without an entry.
 function CD:Order()
     local defaults = {}
@@ -38,7 +40,8 @@ function CD:Order()
     local saved = Settings().order
     if type(saved) == "table" then
         for _, k in ipairs(saved) do
-            if type(k) == "string" and not seen[k] and (custom[k] or not IsCustomKey(k)) then
+            local staleBook = self.bookBuilt and type(k) == "string" and IsBookKey(k) and not self.entries[k]
+            if type(k) == "string" and not seen[k] and not staleBook and (custom[k] or not IsCustomKey(k)) then
                 seen[k] = true
                 order[#order + 1] = k
             end
@@ -65,7 +68,6 @@ function CD:Bar(key)
     return math.max(1, math.min(b, math.max(1, CD.BarTotal())))
 end
 -- spellbook finds are off until switched on, everything else on until switched off
-local function IsBookKey(key) return key:sub(1, 5) == "book:" end
 function CD:IsHidden(key)
     if IsBookKey(key) then return not Settings().shown[key] end
     return Settings().hidden[key] and true or false

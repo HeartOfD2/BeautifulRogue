@@ -211,7 +211,7 @@ local function MakeOverlay(parent, title)
     o.title = ns.Text(o, 13)
     o.title:SetPoint("TOPLEFT", 0, -4)
     o.title:SetText(title)
-    ns.Color(o.title, T.accent)
+    ns.Color(o.title, T.accentFg)
     o.close = UI.Button(o, 90, L["Close"], function() o:Hide() end)
     o.close:SetPoint("TOPRIGHT", 0, 0)
     return o

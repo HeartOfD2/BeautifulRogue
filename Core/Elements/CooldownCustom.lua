@@ -49,6 +49,7 @@ function CD:DropCustom(key)
     local e = self.entries[key]
     if not e then return end
     e.frame:Hide()
+    CD.ClearWaiting(e)
     self.entries[key] = nil
     for id, x in pairs(self.byCast) do if x == e then self.byCast[id] = nil end end
 end

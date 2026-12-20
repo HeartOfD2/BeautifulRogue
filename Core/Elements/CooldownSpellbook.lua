@@ -99,4 +99,6 @@ function CD:ScanSpellbook()
     for _, key in ipairs(before or {}) do
         if not ns.IndexOf(self.bookKeys, key) then self.bookKeys[#self.bookKeys + 1] = key end
     end
+    -- complete scan and all its entries exist: CD:Order may drop stale book keys from now on
+    if self.bookMode and not sawSecret then self.bookBuilt = true end
 end

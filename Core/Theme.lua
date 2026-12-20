@@ -40,7 +40,7 @@ local MODES = {
     light = {
         background = RGB("f5f7f7"), foreground = RGB("0f1213"), card = RGB("ffffff"),
         popover = RGB("ffffff"), secondary = RGB("e9ecec"), mutedFg = RGB("5e6466"),
-        destructive = RGB("e7000b"), border = RGB("d8dbdc"), input = RGB("d8dbdc"),
+        destructive = RGB("d40009"), border = RGB("d8dbdc"), input = RGB("d8dbdc"),
         sidebar = RGB("f0f2f2"), hover = { 0, 0, 0, 0.04 }, shadow = 0,
         tags = { "c92f33", "c85d00", "a87600", "308639", "00867a", "3370c7", "7b57c8", "c04688", "5d6567", "007f9e" },
     },
@@ -48,9 +48,9 @@ local MODES = {
 -- tag order: red, orange, amber, green, teal, blue, violet, pink, gray, cyan
 
 local ACCENTS = {
-    teal  = { brand = "29bdac", fg = "070c0d", mark = "amber" },
-    amber = { brand = "efa831", fg = "140b05", mark = "blue" },
-    blue  = { brand = "3d84ea", fg = "f6f9fc", mark = "amber" },
+    teal  = { brand = "29bdac", mark = "amber" },
+    amber = { brand = "efa831", mark = "blue" },
+    blue  = { brand = "3d84ea", mark = "amber" },
 }
 ns.THEME_MODES = { "dark", "light" }
 ns.THEME_ACCENTS = { "teal", "amber", "blue" }
@@ -63,7 +63,7 @@ local T = {
     window = {}, background = {}, panel = {}, popover = {}, control = {}, sidebar = {},
     line = {}, input = {}, divider = {}, hover = {},
     text = {}, muted = {}, alert = {}, good = {},
-    accent = {}, accentText = {}, accentSoft = {}, accentRing = {},
+    accent = {}, accentFg = {}, accentText = {}, accentSoft = {}, accentRing = {},
     mark = {},   -- a second accent that stands apart from the selection (template macros)
     tags = {},
     -- combat frame: dark in every mode
@@ -98,6 +98,31 @@ end
 
 local function HexOf(c) return ("%02x%02x%02x"):format(c[1] * 255 + 0.5, c[2] * 255 + 0.5, c[3] * 255 + 0.5) end
 
+-- WCAG 2.1 contrast of two colour tables
+local function Lin(c) return c <= 0.03928 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4 end
+local function Lum(c) return 0.2126 * Lin(c[1]) + 0.7152 * Lin(c[2]) + 0.0722 * Lin(c[3]) end
+local function Ratio(a, b)
+    local x, y = Lum(a), Lum(b)
+    if x < y then x, y = y, x end
+    return (x + 0.05) / (y + 0.05)
+end
+ns.ContrastRatio = Ratio
+
+-- The accent as text: the accent itself while it reads on background and panel (>= 4.5:1), else mixed
+-- towards black (light mode) or white (dark mode) until it does.
+local function AccentFg(brand, mode, bg, panel)
+    local target = mode == "light" and 0 or 1
+    local c = { brand[1], brand[2], brand[3], 1 }
+    for step = 0, 20 do
+        local t = step * 0.05
+        c[1], c[2], c[3] = brand[1] + (target - brand[1]) * t, brand[2] + (target - brand[2]) * t, brand[3] + (target - brand[3]) * t
+        if Ratio(c, bg) >= 4.5 and Ratio(c, panel) >= 4.5 then break end
+    end
+    return c
+end
+
+local BLACK, WHITE = { 0.03, 0.05, 0.05, 1 }, { 0.97, 0.98, 0.99, 1 }
+
 local function Compute(mode, accent)
     local m = MODES[mode] or MODES.dark
     local a = ACCENTS[accent] or ACCENTS.teal
@@ -117,7 +142,9 @@ local function Compute(mode, accent)
     Set(T.good, RGB(m.tags[4]))
     local brand = RGB(a.brand)
     Set(T.accent, brand)
-    Set(T.accentText, RGB(a.fg))
+    Set(T.accentFg, AccentFg(brand, mode, m.background, m.card))
+    -- text on an accent fill: whichever of near-black / near-white reads better
+    Set(T.accentText, Ratio(BLACK, brand) >= Ratio(WHITE, brand) and BLACK or WHITE)
     Set(T.accentSoft, brand, 0.14)
     Set(T.accentRing, brand, 0.5)
     Set(T.mark, RGB(ACCENTS[a.mark].brand))
@@ -125,7 +152,7 @@ local function Compute(mode, accent)
     T.shadowAlpha = m.shadow
     T.mode, T.accentName = mode, accent
     local H = ns.HEX
-    H.accent, H.muted, H.alert, H.value, H.good = HexOf(T.accent), HexOf(T.muted), HexOf(T.alert), HexOf(T.text), HexOf(T.good)
+    H.accent, H.accentBrand, H.muted, H.alert, H.value, H.good = HexOf(T.accentFg), HexOf(T.accent), HexOf(T.muted), HexOf(T.alert), HexOf(T.text), HexOf(T.good)
     H.hudMuted, H.hudAlert, H.hudValue = HexOf(T.hudMuted), HexOf(T.hudAlert), HexOf(T.hudText)
 end
 Compute("dark", "teal")
@@ -185,7 +212,7 @@ ns.On("DB_READY", function() ns.ApplyTheme() end)
 
 function ns.Colorize(hex, s) return "|cff" .. hex .. tostring(s) .. "|r" end
 function ns.Muted(s) return "|cff" .. ns.HEX.muted .. tostring(s) .. "|r" end
--- commands and placeholders inside help texts
+-- commands and placeholders inside help texts (accent as text: ns.HEX.accent = accentFg; ns.HEX.accentBrand = the plain accent, for dark tooltips and chat)
 function ns.Code(s) return "|cff" .. ns.HEX.accent .. tostring(s) .. "|r" end
 
 -- resource colors by power token (the game's own table wins when present)

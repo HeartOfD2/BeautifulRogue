@@ -23,7 +23,7 @@ function ns.CommandHelpText()
     local lines = {}
     for _, def in ipairs(order) do
         if def.help then
-            lines[#lines + 1] = ns.Code("/ef " .. def.names[1]) .. "  " .. def.help
+            lines[#lines + 1] = ns.Colorize(ns.HEX.accentBrand, "/ef " .. def.names[1]) .. "  " .. def.help
         end
     end
     return table.concat(lines, "\n")

@@ -17,11 +17,11 @@ local function BuildAppearance(p)
         local th = ns.ThemeSettings()
         for key, b in pairs(modeBtns) do
             b:SetAccent(th.mode == key)
-            ns.SetColor(b.text, th.mode == key and T.accent or T.text)
+            ns.SetColor(b.text, th.mode == key and T.accentFg or T.text)
         end
         for key, b in pairs(accentBtns) do
             b:SetAccent(th.accent == key)
-            ns.SetColor(b.text, th.accent == key and T.accent or T.text)
+            ns.SetColor(b.text, th.accent == key and T.accentFg or T.text)
         end
     end
     for i, key in ipairs(ns.THEME_MODES) do

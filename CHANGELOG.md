@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.14.0 (2026-12-08)
+
+- New: Miscellaneous › Auction House: Pawn upgrades in the Auction House list. Every row shows the upgrade percent and the percent per gold; a filter (minimum percent) and sorting by upgrade or by value sit next to the Filter button. You can pick which Pawn scale counts (or the best of all visible ones). Needs Pawn; off by default.
+- Improved: in light mode the accent colour as text (titles, navigation, commands) is now darkened until it reads well (at least 4.5:1); text on accent buttons picks black or white by contrast, the check marks and the warning colour are easier to see.
+- Fixed: the window footer showed the old command /ef; it now shows /brogue.
+- Fixed: Cold Blood could start its cooldown in combat before its effect was used.
+- Fixed: removed cooldown entries could still get a cooldown swipe; an EllesmereUI texture that no longer exists no longer rebuilds the texture list on every update; old spellbook entries no longer pile up in the saved cooldown order.
+
 ## 1.13.2 (2026-11-29)
 
 - Fixed: the order of the cooldown icons fell back to the default at every login or reload; it now stays as you set it.

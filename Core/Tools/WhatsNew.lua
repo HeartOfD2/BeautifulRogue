@@ -15,6 +15,14 @@ local L, T, UI, App = ns.L, ns.T, ns.UI, ns.App
 
 local NOTES = {
     {
+        version = "1.14.0", date = "2026-12-08",
+        entries = {
+            { L["Pawn upgrades in the Auction House"], L["Miscellaneous › Auction House: every row of the Auction House list shows Pawn's upgrade percent and the percent per gold. Next to the Filter button: only upgrades, a minimum percent, sorting and the Pawn scale. Needs Pawn; off by default."] },
+            { L["Easier to read in light mode"], L["The accent colour as text is darkened in light mode until it reads well; check marks and warnings are clearer too."] },
+            { L["Cold Blood and other fixes"], L["Cold Blood no longer starts its cooldown in combat before the effect is used. The footer shows /brogue."] },
+        },
+    },
+    {
         version = "1.13.0", date = "2026-11-23",
         entries = {
             { L["Edit the rogue macros"], L["Rogue macros page: select a macro and click \"Edit ...\" (or double-click it). Change the text with placeholders; the preview beside it shows what goes into the game. Your version is kept for all characters and follows new weapons and poisons."] },

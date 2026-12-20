@@ -33,7 +33,7 @@ do
     table.insert(UISpecialFrames, "BeautifulRogueMessageBox")
     box.title = Text(box, 14)
     box.title:SetPoint("TOPLEFT", 16, -14)
-    ns.Color(box.title, T.accent)
+    ns.Color(box.title, T.accentFg)
     box.text = Text(box, 12)
     box.text:SetPoint("TOPLEFT", 16, -38)
     box.text:SetPoint("BOTTOMRIGHT", -16, 44)

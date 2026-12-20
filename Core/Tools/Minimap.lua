@@ -98,7 +98,7 @@ end
 btn:SetScript("OnClick", function(_, button) ns.MinimapClick(button) end)
 
 local function TooltipLines(tt)
-    tt:AddLine("|cff" .. ns.HEX.accent .. ns.TITLE .. "|r")
+    tt:AddLine("|cff" .. ns.HEX.accentBrand .. ns.TITLE .. "|r")
     tt:AddLine(L["Left-click: settings and tools"], 0.8, 0.8, 0.8)
     local shift = ShiftClick()
     if shift and shift.tooltip then tt:AddLine(shift.tooltip, 0.8, 0.8, 0.8) end

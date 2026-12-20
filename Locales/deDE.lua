@@ -772,4 +772,10 @@ L["Shift-left-click on any poison or stone button applies what is missing next: 
 L["Poison warning your way"] = "Giftwarnung nach Wunsch"
 L["Layout › Poison tracker: from how many minutes the warning begins (also for the stones), whether it blinks, and sharpening stones on or off."] = "Layout › Gift-Anzeige: ab wie vielen Minuten gewarnt wird (auch für die Wetzsteine), ob es blinkt und Wetzsteine an oder aus."
 L["This window"] = "Dieses Fenster"
+L["Pawn upgrades in the Auction House"] = "Pawn-Upgrades im Auktionshaus"   -- also in Modules/Misc/Locales: WhatsNew reads it before that file loads
+L["Miscellaneous › Auction House: every row of the Auction House list shows Pawn's upgrade percent and the percent per gold. Next to the Filter button: only upgrades, a minimum percent, sorting and the Pawn scale. Needs Pawn; off by default."] = "Verschiedenes › Auktionshaus: Jede Zeile der Auktionshaus-Liste zeigt Pawns Upgrade-Prozent und die Prozent je Gold. Neben dem Filter-Knopf: nur Upgrades, Mindestprozent, Sortierung und die Pawn-Skala. Braucht Pawn; anfangs aus."
+L["Easier to read in light mode"] = "Besser lesbar im hellen Modus"
+L["The accent colour as text is darkened in light mode until it reads well; check marks and warnings are clearer too."] = "Die Akzentfarbe als Text wird im hellen Modus abgedunkelt, bis sie gut lesbar ist; auch Häkchen und Warnungen sind deutlicher."
+L["Cold Blood and other fixes"] = "Kaltblütigkeit und weitere Korrekturen"
+L["Cold Blood no longer starts its cooldown in combat before the effect is used. The footer shows /brogue."] = "Kaltblütigkeit startet im Kampf die Abklingzeit nicht mehr, bevor der Effekt verbraucht ist. Die Fußzeile zeigt /brogue."
 L["It opens once after an update. Switch it off under Addon › Modules › What's new; /brogue news opens it again."] = "Es öffnet sich einmal nach einem Update. Abschalten unter Addon › Module › Neuigkeiten; /brogue news öffnet es wieder."

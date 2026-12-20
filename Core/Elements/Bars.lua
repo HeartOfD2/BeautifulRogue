@@ -122,6 +122,7 @@ ns.BAR_TEXTURE_LABELS = {
     L["Kringel Window"],
 }
 local texCache
+local missingTex = {}   -- keys already retried once after a missing texture
 local function Textures()
     if texCache then return texCache end
     local eui = rawget(_G, "EllesmereUI")
@@ -135,7 +136,8 @@ local function Textures()
 end
 -- the list for the layout page: { key, label } (nil without EllesmereUI)
 function ns.BarTextureList()
-    texCache = nil   -- the menu opens: textures registered since then show up too
+    texCache = nil
+    wipe(missingTex)   -- the menu opens: textures registered since then show up too
     local t = Textures()
     if not t then return nil end
     local items = {}
@@ -147,7 +149,8 @@ ns.BAR_TEXTURE_DEFAULT = TEXTURE_DEFAULT
 local function ApplyTexture(key, bar)
     local t = Textures()
     local k = HUD:Get(key, "texture") or TEXTURE_DEFAULT
-    if t and not t.tex[k] then   -- registered after the list was built: build it again once
+    if t and not t.tex[k] and not missingTex[k] then   -- registered after the list was built: build it again once per key
+        missingTex[k] = true
         texCache = nil
         t = Textures()
     end

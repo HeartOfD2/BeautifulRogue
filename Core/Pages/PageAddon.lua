@@ -113,7 +113,7 @@ local function BuildReset(p)
                 if first then
                     first = false
                     local head = UI.Label(list, section.label, 0, y - 8)
-                    ns.Color(head, T.accent)
+                    ns.Color(head, T.accentFg)
                     y = y - HEAD_H
                 end
                 local row = UI.CheckRow(list, def.label,
@@ -173,7 +173,7 @@ local function BuildAbout(p)
     local title = ns.Text(p, 20)
     title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 18, -10)
     title:SetText(ns.TITLE)
-    ns.Color(title, T.accent)
+    ns.Color(title, T.accentFg)
     local version = ns.Text(p, 12)
     version:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
     version:SetText(L["Version"] .. " " .. ns.VERSION .. "  ·  " .. L["for WoW: Forever"])
