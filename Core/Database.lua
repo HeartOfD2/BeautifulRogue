@@ -12,7 +12,7 @@ local L = ns.L
 -- Schema version, stored as `v` in both saved tables. Changing the layout of
 -- saved data: raise DB_VERSION and add a step to MIGRATIONS[<old version>] that
 -- turns that version into the next one (runs once per table, in order).
-local DB_VERSION = 3
+local DB_VERSION = 5
 
 -- the sounds of the fixed list before the sound picker: old key -> SOUNDKIT name
 local OLD_SOUNDS = {
@@ -25,6 +25,11 @@ local OLD_SOUNDS = {
     questAuto = "UI_AUTO_QUEST_COMPLETE", coins = "LOOT_WINDOW_COIN_SOUND", invite = "IG_PLAYER_INVITE",
     auction = "AUCTION_WINDOW_OPEN",
 }
+
+-- the former look { mode, accent } (before the shared theme kit) -> the kit theme with the closest colours, and the accent
+-- as an own colour of the kit. Frozen data of that version: the look stays the one the player had.
+local OLD_MODE_THEME = { dark = "graphite", light = "light" }
+local OLD_ACCENT_HEX = { teal = "29bdac", amber = "efa831", blue = "3d84ea" }
 
 local MIGRATIONS = {
     -- [n] = function(db) ... end   upgrades data from n to n + 1
@@ -54,8 +59,27 @@ local MIGRATIONS = {
                 end
             end
         end,
+        -- 4 -> 5: the range display checks 20 times a second now; the former default (5/s) follows,
+        -- any other rate the player picked stays
+        [4] = function(db)
+            local r = db.range
+            if type(r) == "table" and r.interval == 0.2 then r.interval = 0.05 end
+        end,
     },
-    acct = {},
+    acct = {
+        -- 3 -> 4: the look comes from the shared theme kit. theme = { mode, accent } becomes kitTheme (a kit theme key)
+        -- and accent = { mode = "custom", r, g, b }; the old table is removed. Also fills both for a fresh database.
+        [3] = function(db)
+            local old = type(db.theme) == "table" and db.theme or {}
+            local hex = OLD_ACCENT_HEX[old.accent] or OLD_ACCENT_HEX.teal
+            db.kitTheme = OLD_MODE_THEME[old.mode] or OLD_MODE_THEME.dark
+            db.accent = {
+                mode = "custom",
+                r = tonumber(hex:sub(1, 2), 16) / 255, g = tonumber(hex:sub(3, 4), 16) / 255, b = tonumber(hex:sub(5, 6), 16) / 255,
+            }
+            db.theme = nil
+        end,
+    },
 }
 
 local function CharDefaults()
@@ -66,7 +90,7 @@ local function CharDefaults()
         style = { frame = {}, parts = {} },
         cooldowns = { order = nil, hidden = {}, shown = {}, bar = {}, bars = 1, custom = {} },
         text = { health = "{cur} ({pct}%)", power = "{cur}" },
-        range = { interval = 0.2 },
+        range = { interval = 0.05 },
         swing = { seen = {} },   -- swing bars (off hand, ranged) the game has reported for this character
         modules = {},
         ui = {},
@@ -212,7 +236,7 @@ do
             h.hide, h.holdKey = D.hud.hide, D.hud.holdKey
         end })
     ns.RegisterReset({ key = "range", group = "hud", order = 60, label = L["Range display"],
-        desc = L["How often the range is checked."],
+        desc = L["Look, unit, when it shows and how often the range is checked."],
         reset = function() ns.Char().range = ns.CopyTable(D.range) end })
     ns.RegisterReset({ key = "modules", group = "addon", order = 70, label = L["Modules"],
         desc = L["Module on/off switches and module settings."],
@@ -226,11 +250,7 @@ do
         reset = function() ns.Acct().minimap = ns.CopyTable(AcctDefaults().minimap) end })
     ns.RegisterReset({ key = "appearance", group = "addon", order = 82, label = L["Appearance"], accountWide = true,
         desc = L["Dark mode, accent color and font go back to the defaults (the font after a reload)."],
-        reset = function()
-            local a = ns.Acct()
-            a.theme, a.font = nil, nil
-            ns.ApplyTheme()
-        end })
+        reset = function() ns.ResetAppearance() end })
     ns.RegisterReset({ key = "windows", group = "addon", order = 85, label = L["Window positions"], accountWide = true,
         desc = L["Position and size of the app window and the other BeautifulRogue windows."],
         -- modules put their own windows back on SETTINGS_RESET (keys.windows)

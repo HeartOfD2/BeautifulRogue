@@ -20,4 +20,5 @@ ns.RegisterClass("SHAMAN", {
         { yards = 30, spells = { 403, 421 }, interact = 4 },   -- Lightning Bolt, Chain Lightning
         { yards = 20, spells = { 8042, 8050, 8056 } },         -- shocks
     },
+    help = { 331, 8004, 1064 },   -- Healing Wave, Lesser Healing Wave, Chain Heal (friendly zone)
 })

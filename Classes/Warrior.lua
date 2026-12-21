@@ -26,7 +26,7 @@ ns.RegisterClass("WARRIOR", {
     -- spells without a cooldown of their own that show the global cooldown (GCD bar)
     gcdRef = { 772 },
     range = {
-        { yards = 25, spells = { 100, 20252 }, interact = 4 },   -- Charge, Intercept
+        { yards = 25, spells = { 100, 20252 }, interact = 4, secondary = true, min = 8 },   -- Charge, Intercept (zone 8-25, only while usable)
         { yards = 0,  spells = { 78, 772, 7384 } },              -- Heroic Strike, Rend, Overpower
     },
 })

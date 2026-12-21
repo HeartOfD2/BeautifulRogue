@@ -44,6 +44,20 @@ function ns.ForEachSpellbookSpell(fn)
     return nil
 end
 
+-- The learned ranks of a spell, given any of its IDs. A higher rank replaces the lower one in the spellbook, so
+-- rank 1 counts as unknown then: the ranks are found by the name they share. Empty when nothing is learned.
+function ns.KnownRanks(id)
+    local out = {}
+    if ns.IsKnown(id) then out[1] = id end
+    local name = ns.SpellName(id)
+    if name then
+        ns.ForEachSpellbookSpell(function(bookID, bookName)
+            if bookName == name and bookID ~= id then out[#out + 1] = bookID end
+        end)
+    end
+    return out
+end
+
 CD.bookKeys = {}
 -- in combat the base cooldowns can be secret: scan after the fight instead;
 -- a secret answer outside combat keeps what was found before
@@ -64,8 +78,9 @@ function CD:ScanSpellbook()
             end
         end
     end
-    local found, names, sawSecret = {}, {}, false
+    local found, names, sawSecret, sawSpell = {}, {}, false, false
     self.bookMode = ns.ForEachSpellbookSpell(function(id, name, passive)
+        sawSpell = true
         if passive or not name or covered[name] then return end
         local ok, ms = pcall(GetSpellBaseCooldown, id)
         if ok and ns.IsSecret(ms) then sawSecret = true return end
@@ -100,5 +115,6 @@ function CD:ScanSpellbook()
         if not ns.IndexOf(self.bookKeys, key) then self.bookKeys[#self.bookKeys + 1] = key end
     end
     -- complete scan and all its entries exist: CD:Order may drop stale book keys from now on
-    if self.bookMode and not sawSecret then self.bookBuilt = true end
+    -- (no spell at all: the client has not filled the spellbook yet)
+    if self.bookMode and sawSpell and not sawSecret then self.bookBuilt = true end
 end

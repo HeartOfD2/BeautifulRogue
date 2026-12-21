@@ -24,4 +24,5 @@ ns.RegisterClass("PALADIN", {
         { yards = 30, spells = { 879, 24275 }, interact = 4 },   -- Exorcism, Hammer of Wrath
         { yards = 10, spells = { 853, 20271 } },                 -- Hammer of Justice, Judgement
     },
+    help = { 635, 19750 },   -- Holy Light, Flash of Light (friendly zone)
 })

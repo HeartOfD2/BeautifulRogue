@@ -24,7 +24,8 @@ ns.RegisterClass("DRUID", {
     -- spells without a cooldown of their own that show the global cooldown (GCD bar)
     gcdRef = { 5176 },
     range = {
-        { yards = 30, spells = { 5176, 8921 }, interact = 4 },   -- Wrath, Moonfire
+        { yards = 30, spells = { 5176, 8921 }, interact = 4, secondary = true },   -- Wrath, Moonfire (zone only while usable: caster form)
         { yards = 0,  spells = { 1082, 6807, 5221 } },           -- Claw, Maul, Shred
     },
+    help = { 5185, 774, 8936 },   -- Healing Touch, Rejuvenation, Regrowth: the zone on a friendly target
 })

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.15.0 (2026-12-21)
+
+- New: the range display is a ruler. It shows the measured distance in steps (for example 10–15) and lights the step your target stands in, with colours for melee, your ranged abilities and the gap between them. It uses more checks than before (your spells, range items and interact distances), so the steps are finer. The bands of the older versions are still there: Layout › Range display › Look › Bands.
+- New: range display settings: unit (m or yd, label only) and when it shows: in or out of combat, for enemies or friends, in or out of range.
+- New: the settings window has the themes of the other Beautiful addons (Appearance page), with the accent of the theme, of EllesmereUI or your own colour. Your light or dark choice and your accent colour are taken over. The combat frame stays dark in every theme.
+- Fixed: the melee band of the range display stayed dark for characters with higher ranks of their abilities, so it said "within 10 yd" right next to the target.
+- Fixed: the saved order of the cooldown icons could be lost when the spellbook was not ready yet.
+- Fixed: a cooldown icon kept its active look after the ability was unlearned.
+
 ## 1.14.0 (2026-12-08)
 
 - New: Miscellaneous › Auction House: Pawn upgrades in the Auction House list. Every row shows the upgrade percent and the percent per gold; a filter (minimum percent) and sorting by upgrade or by value sit next to the Filter button. You can pick which Pawn scale counts (or the best of all visible ones). Needs Pawn; off by default.

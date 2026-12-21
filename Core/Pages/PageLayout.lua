@@ -584,15 +584,56 @@ local function BuildLayout(p)
     -- range
     do
         local panel = Panel("range", L["Range"], L["Distance to your target in bands of your class's abilities."])
-        Slider(panel, "range", "height", L["Height"], 12, 28)
-        Slider(panel, "range", "textSize", L["Text size"], 8, 16, "%d pt")
-        SwatchRow(panel, "range", "textColor", L["Text color"], function() return T.hudText end)
-        EdgeCheck(panel, "range")
+        local function ChangedRange() ns.Fire("HUD_SETTINGS_CHANGED") end
+        -- a labelled row of buttons
+        local function SegRow(label, items, get, set, w)
+            local text = ns.Text(panel, 12)
+            text:SetPoint("TOPLEFT", 0, panel.y - 4)
+            text:SetText(label)
+            local seg = UI.Segmented(panel, items, get, set, w)
+            seg:SetPoint("TOPLEFT", INS_W - w, panel.y)
+            panel.widgets[#panel.widgets + 1] = seg
+            panel.y = panel.y - 30
+            return seg
+        end
+        local lookGet, lookSet = StyleField("range", "look")
+        SegRow(L["Look"], { { "ruler", L["Ruler"] }, { "bands", L["Bands"] } },
+            function() return lookGet() or "ruler" end, lookSet, 190)
+        SegRow(L["Unit"], { { "auto", L["Automatic"] }, { "m", "m" }, { "yd", "yd" } },
+            function() return ns.Char().range.unit or "auto" end,
+            function(v)
+                ns.Char().range.unit = v ~= "auto" and v or nil
+                ChangedRange()
+            end, 230)
+        Put(panel, UI.Hint(panel, L["Only the label changes, the numbers stay. Automatic: m on a German game, otherwise yd."], INS_W), 30)
+        -- when the part shows (hidden = invisible, the space stays)
+        Section(panel, L["SHOW"])
+        local function ShowCheck(key, label, tip)
+            local row = UI.CheckRow(panel, label, function()
+                local show = ns.Char().range.show
+                return not show or show[key] ~= false
+            end, function(v)
+                local rs = ns.Char().range
+                rs.show = rs.show or {}
+                rs.show[key] = v and true or false
+                ChangedRange()
+            end, INS_W)
+            if tip then UI.Tooltip(row, { label, tip }) end
+            Put(panel, row, 24)
+        end
+        ShowCheck("combat", L["Show in combat"])
+        ShowCheck("outOfCombat", L["Show out of combat"])
+        ShowCheck("enemies", L["Show for enemies"])
+        ShowCheck("friends", L["Show for friends"])
+        ShowCheck("inRange", L["Show when in range"],
+            L["Hides the part while the target is in range. Needs a plain answer: when the game hides the range, the part stays."])
+        ShowCheck("outRange", L["Show when out of range"],
+            L["Hides the part while the target is out of range. Needs a plain answer: when the game hides the range, the part stays."])
         -- how often the distance is checked (stored per character, not in the style)
         Section(panel, L["RANGE CHECKS"])
         local rateBtns = {}
         local function RefreshRates()
-            local cur = ns.Char().range.interval or 0.2
+            local cur = ns.Char().range.interval or 0.05
             for i, b in ipairs(rateBtns) do
                 local on = math.abs(ns.RANGE_RATES[i][1] - cur) < 1e-3
                 b:SetAccent(on)
@@ -609,8 +650,13 @@ local function BuildLayout(p)
             rateBtns[i] = b
         end
         panel.y = panel.y - 26
-        Put(panel, UI.Hint(panel, L["Checks per second. 10/s feels instant; fewer saves a little work."], INS_W), 30)
+        Put(panel, UI.Hint(panel, L["Checks per second. More looks smoother; fewer saves a little work."], INS_W), 30)
         panel.widgets[#panel.widgets + 1] = { Refresh = RefreshRates }
+        Section(panel, L["APPEARANCE"])
+        Slider(panel, "range", "height", L["Height"], 12, 28)
+        Slider(panel, "range", "textSize", L["Text size"], 8, 16, "%d pt")
+        SwatchRow(panel, "range", "textColor", L["Text color"], function() return T.hudText end)
+        EdgeCheck(panel, "range")
     end
 
     -- threat

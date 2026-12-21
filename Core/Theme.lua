@@ -1,6 +1,6 @@
 -- ---------------------------------------------------------------------------
--- Look and feel. Two modes (dark, light) and three accents (teal, amber,
--- blue).
+-- Look and feel. The colours come from the shared theme kit (Core/Shared/Theme.lua, via Core/KitBridge.lua); this file
+-- turns the kit theme into the token table T and repaints.
 --
 -- Every color lives in the table T. The tables inside T never change identity:
 -- a theme switch rewrites their values in place and repaints everything that
@@ -28,29 +28,26 @@ local function RGB(hex, a)
     return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, a or 1 }
 end
 
--- neutral surfaces per mode (background < card/muted), sRGB values of the palette
+-- Surfaces, text and the accent come from the shared kit theme (ns.Theme.Get(), Core/Shared/Theme.lua, wired up by
+-- Core/KitBridge.lua). What the kit has no token for is derived from the theme's mode here: hover, shadow and the
+-- tag palette.
 local MODES = {
     dark = {
-        background = RGB("0c0f10"), foreground = RGB("e5e9e9"), card = RGB("141819"),
-        popover = RGB("181d1e"), secondary = RGB("202527"), mutedFg = RGB("8a9092"),
-        destructive = RGB("ff6467"), border = { 1, 1, 1, 0.09 }, input = { 1, 1, 1, 0.13 },
-        sidebar = RGB("101315"), hover = { 1, 1, 1, 0.05 }, shadow = 0.9,
+        hover = { 1, 1, 1, 0.05 }, shadow = 0.9,
         tags = { "f7857d", "f39762", "e6b55d", "79c77c", "5cc6b9", "74a6ef", "b199f4", "ee8dbd", "98a0a3", "5fc0dd" },
     },
     light = {
-        background = RGB("f5f7f7"), foreground = RGB("0f1213"), card = RGB("ffffff"),
-        popover = RGB("ffffff"), secondary = RGB("e9ecec"), mutedFg = RGB("5e6466"),
-        destructive = RGB("d40009"), border = RGB("d8dbdc"), input = RGB("d8dbdc"),
-        sidebar = RGB("f0f2f2"), hover = { 0, 0, 0, 0.04 }, shadow = 0,
+        hover = { 0, 0, 0, 0.04 }, shadow = 0,
         tags = { "c92f33", "c85d00", "a87600", "308639", "00867a", "3370c7", "7b57c8", "c04688", "5d6567", "007f9e" },
     },
 }
 -- tag order: red, orange, amber, green, teal, blue, violet, pink, gray, cyan
 
+-- the three quick accents of the appearance page (stored as an own colour of the kit)
 local ACCENTS = {
-    teal  = { brand = "29bdac", mark = "amber" },
-    amber = { brand = "efa831", mark = "blue" },
-    blue  = { brand = "3d84ea", mark = "amber" },
+    teal  = { brand = "29bdac" },
+    amber = { brand = "efa831" },
+    blue  = { brand = "3d84ea" },
 }
 ns.THEME_MODES = { "dark", "light" }
 ns.THEME_ACCENTS = { "teal", "amber", "blue" }
@@ -74,7 +71,8 @@ local T = {
     hudText  = { 0.94, 0.95, 0.97, 1 },
     hudMuted = { 0.55, 0.58, 0.64, 1 },
     hudAlert = { 1.00, 0.36, 0.36, 1 },
-    hudGood  = { 0.45, 0.85, 0.55, 1 },   -- tooltips of HUD parts: what is on the weapon
+    hudGood  = { 0.45, 0.85, 0.55, 1 },   -- tooltips of HUD parts: what is on the weapon; range ruler: the working range
+    hudReach = { 0.30, 0.78, 0.92, 1 },   -- range ruler: a second range you can also use right now (cyan, apart from hudNoPower)
     hudNoPower  = { 0.35, 0.50, 1.00, 1 },   -- cooldown icon tint: too little resource
     hudUnusable = { 0.45, 0.45, 0.50, 1 },   -- cooldown icon tint: not usable
     sheen    = { 1, 1, 1, 0.08 },
@@ -98,6 +96,12 @@ end
 
 local function HexOf(c) return ("%02x%02x%02x"):format(c[1] * 255 + 0.5, c[2] * 255 + 0.5, c[3] * 255 + 0.5) end
 
+-- a text colour for |cff codes, which have no alpha: a see-through one is mixed with the background it stands on
+local function FlatHex(c, bg)
+    local a = c[4] or 1
+    return HexOf({ c[1] * a + bg[1] * (1 - a), c[2] * a + bg[2] * (1 - a), c[3] * a + bg[3] * (1 - a) })
+end
+
 -- WCAG 2.1 contrast of two colour tables
 local function Lin(c) return c <= 0.03928 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4 end
 local function Lum(c) return 0.2126 * Lin(c[1]) + 0.7152 * Lin(c[2]) + 0.0722 * Lin(c[3]) end
@@ -108,7 +112,7 @@ local function Ratio(a, b)
 end
 ns.ContrastRatio = Ratio
 
--- The accent as text: the accent itself while it reads on background and panel (>= 4.5:1), else mixed
+-- A colour as text (the accent, the warning colour): itself while it reads on background and panel (>= 4.5:1), else mixed
 -- towards black (light mode) or white (dark mode) until it does.
 local function AccentFg(brand, mode, bg, panel)
     local target = mode == "light" and 0 or 1
@@ -123,39 +127,63 @@ end
 
 local BLACK, WHITE = { 0.03, 0.05, 0.05, 1 }, { 0.97, 0.98, 0.99, 1 }
 
-local function Compute(mode, accent)
-    local m = MODES[mode] or MODES.dark
-    local a = ACCENTS[accent] or ACCENTS.teal
-    Set(T.window, m.background, 0.97)
-    Set(T.background, m.background)
-    Set(T.panel, m.card)
-    Set(T.popover, m.popover)
-    Set(T.control, m.secondary)
-    Set(T.sidebar, m.sidebar)
-    Set(T.line, m.border)
-    Set(T.input, m.input)
-    Set(T.divider, m.border)
+-- the name of the quick accent the kit's accent setting stands for, else the accent mode ("custom", "class", ...)
+local function AccentName()
+    local mode = ns.Theme.AccentMode()
+    if mode ~= "custom" then return mode end
+    local r, g, b = ns.Theme.CustomAccent()
+    for name, c in pairs(ns.ACCENT_SAMPLES) do
+        if math.abs(c[1] - r) < 0.003 and math.abs(c[2] - g) < 0.003 and math.abs(c[3] - b) < 0.003 then return name end
+    end
+    return "custom"
+end
+
+-- Tokens from the kit theme in use (ns.Theme.Get()):
+--   bg -> window/background, bgAlt -> panel/sidebar, popup -> popover, control, border -> line/divider,
+--   text, textDim -> muted, danger -> alert, accent, onAccent -> accentText.
+--   input is an outline colour here (Skin(box, T.control, T.input)), so it is the border colour a little stronger.
+local function Compute()
+    local K = ns.Theme.Get()
+    local mode = K.mode == "light" and "light" or "dark"
+    local m = MODES[mode]
+    local border = K.border
+    Set(T.window, K.bg)
+    Set(T.background, K.bg, 1)
+    Set(T.panel, K.bgAlt)
+    Set(T.popover, K.popup or K.bgAlt, 1)
+    Set(T.control, K.control)
+    Set(T.sidebar, K.bgAlt)
+    Set(T.line, border)
+    Set(T.input, border, math.min(1, (border[4] or 1) * 1.45))
+    Set(T.divider, border)
     Set(T.hover, m.hover)
-    Set(T.text, m.foreground)
-    Set(T.muted, m.mutedFg)
-    Set(T.alert, m.destructive)
+    Set(T.text, K.text)
+    Set(T.muted, K.textDim)
     Set(T.good, RGB(m.tags[4]))
-    local brand = RGB(a.brand)
+    local brand = { K.accent[1], K.accent[2], K.accent[3], 1 }
     Set(T.accent, brand)
-    Set(T.accentFg, AccentFg(brand, mode, m.background, m.card))
-    -- text on an accent fill: whichever of near-black / near-white reads better
-    Set(T.accentText, Ratio(BLACK, brand) >= Ratio(WHITE, brand) and BLACK or WHITE)
+    -- window fills carry a little transparency; contrast is measured on the opaque colours
+    Set(T.alert, AccentFg(K.danger, mode, T.background, T.panel))   -- the warning colour must read like the accent text
+    Set(T.accentFg, AccentFg(brand, mode, T.background, T.panel))
+    -- text on an accent fill: the kit's choice while it reads, else whichever of near-black / near-white is better
+    local on = K.onAccent
+    if Ratio(on, brand) < 4.5 and Ratio(BLACK, brand) < Ratio(WHITE, brand) then on = WHITE
+    elseif Ratio(on, brand) < 4.5 then on = BLACK end
+    Set(T.accentText, on, 1)
     Set(T.accentSoft, brand, 0.14)
     Set(T.accentRing, brand, 0.5)
-    Set(T.mark, RGB(ACCENTS[a.mark].brand))
+    -- the second accent (template macros) must stand apart from the accent: amber, or blue next to a warm accent
+    local warm = brand[1] > brand[3] + 0.2 and brand[2] > brand[3] + 0.1 and brand[1] > 0.6
+    Set(T.mark, RGB(warm and ACCENTS.blue.brand or ACCENTS.amber.brand))
     for i, hex in ipairs(m.tags) do Set(T.tags[i], RGB(hex)) end
     T.shadowAlpha = m.shadow
-    T.mode, T.accentName = mode, accent
+    T.mode, T.accentName = mode, AccentName()
     local H = ns.HEX
-    H.accent, H.accentBrand, H.muted, H.alert, H.value, H.good = HexOf(T.accentFg), HexOf(T.accent), HexOf(T.muted), HexOf(T.alert), HexOf(T.text), HexOf(T.good)
+    H.accent, H.accentBrand, H.alert, H.good = HexOf(T.accentFg), HexOf(T.accent), HexOf(T.alert), HexOf(T.good)
+    H.muted, H.value = FlatHex(T.muted, T.background), FlatHex(T.text, T.background)
     H.hudMuted, H.hudAlert, H.hudValue = HexOf(T.hudMuted), HexOf(T.hudAlert), HexOf(T.hudText)
 end
-Compute("dark", "teal")
+Compute()
 
 -- ---------------------------------------------------------------------------
 -- Painting: register a function that colors something; it runs now and again
@@ -187,25 +215,49 @@ function ns.SetColor(region, color, alpha)
     end
 end
 
+-- { mode = "dark" | "light", accent = "teal" | "amber" | "blue" | "custom" | "class" | ... } of the theme in use
+-- (computed from the kit; nothing is stored under this shape any more)
 function ns.ThemeSettings()
-    local acct = ns.Acct()
-    acct.theme = acct.theme or { mode = "dark", accent = "teal" }
-    return acct.theme
+    return { mode = T.mode, accent = T.accentName }
 end
 
 function ns.ApplyTheme()
-    local s = ns.ThemeSettings()
-    Compute(s.mode, s.accent)
+    Compute()
     for i = 1, #painters do ns.SafeCall(painters[i]) end
     ns.Fire("THEME_CHANGED")
 end
 
-function ns.SetTheme(mode, accent)
-    local s = ns.ThemeSettings()
-    s.mode = mode or s.mode
-    s.accent = accent or s.accent
-    ns.ApplyTheme()
+-- Is this kit theme one BeautifulRogue offers?
+function ns.ThemeAllowed(key) return key ~= nil and not ns.THEME_HIDDEN[key] end
+
+-- Picks a kit theme (false for an unknown or hidden one).
+function ns.SetThemeKey(key)
+    if not ns.ThemeAllowed(key) or not ns.Theme.Tokens(key) then return false end
+    return ns.Theme.Set(key)
 end
+
+-- Dark / light and the three quick accents (the appearance page until it offers the full choice). A mode change
+-- picks the theme last used in that mode (kitLast), else the plain one; an accent is an own colour of the kit.
+function ns.SetTheme(mode, accent)
+    local K = ns.Theme
+    if mode == "dark" or mode == "light" then
+        local cur = K.Get()
+        if cur.mode ~= mode then
+            local a = ns.Acct()
+            a.kitLast = type(a.kitLast) == "table" and a.kitLast or {}
+            a.kitLast[cur.mode] = K.Current()
+            local key = a.kitLast[mode]
+            local tok = key and ns.ThemeAllowed(key) and K.Tokens(key)
+            if not (tok and tok.mode == mode) then key = mode == "light" and "light" or ns.PACKAGE.defaultTheme end
+            K.Set(key)
+        end
+    end
+    local c = accent and ns.ACCENT_SAMPLES[accent]
+    if c then K.SetCustomAccent(c[1], c[2], c[3]) end
+end
+
+-- whenever the kit changes the theme, the accent, the host's accent (EllesmereUI) or the saved settings
+ns.Theme.OnChange(function() ns.ApplyTheme() end)
 
 -- the saved theme arrives with the saved variables
 ns.On("DB_READY", function() ns.ApplyTheme() end)

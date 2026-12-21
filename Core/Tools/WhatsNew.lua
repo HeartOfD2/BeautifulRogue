@@ -15,6 +15,15 @@ local L, T, UI, App = ns.L, ns.T, ns.UI, ns.App
 
 local NOTES = {
     {
+        version = "1.15.0", date = "2026-12-21",
+        entries = {
+            { L["Range display as a ruler"], L["The range to your target in fine steps, coloured by melee, your ranged abilities and the gap between them. Prefer the old look? Layout › Range display › Look › Bands."] },
+            { L["Show the range only when you need it"], L["Layout › Range display: in or out of combat, for enemies or friends, in or out of range; the unit can be m or yd."] },
+            { L["Themes for the settings window"], L["Appearance page: ready-made themes, with the theme's accent, EllesmereUI's or your own colour. The combat frame stays dark."] },
+            { L["Fixed: the melee band"], L["It also lights up when you know higher ranks of your abilities."] },
+        },
+    },
+    {
         version = "1.14.0", date = "2026-12-08",
         entries = {
             { L["Pawn upgrades in the Auction House"], L["Miscellaneous › Auction House: every row of the Auction House list shows Pawn's upgrade percent and the percent per gold. Next to the Filter button: only upgrades, a minimum percent, sorting and the Pawn scale. Needs Pawn; off by default."] },

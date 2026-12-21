@@ -2,6 +2,7 @@
 local _, ns = ...
 
 ns.RegisterClass("HUNTER", {
+    primary = "ranged",   -- the shots are the working range, melee is the second one
     cooldowns = {
         { key = "rapidfire",     ids = { 3045 }, dur = 15 },  -- Rapid Fire
         { key = "feigndeath",    ids = { 5384 } },  -- Feign Death
@@ -22,7 +23,7 @@ ns.RegisterClass("HUNTER", {
     -- spells without a cooldown of their own that show the global cooldown (GCD bar)
     gcdRef = { 1978 },
     range = {
-        { yards = 35, spells = { 75, 3044, 1978 }, interact = 4 },   -- Auto Shot, Arcane Shot, Serpent Sting
+        { yards = 35, spells = { 75, 3044, 1978 }, interact = 4, min = 8 },   -- Auto Shot, Arcane Shot, Serpent Sting (zone 8-35)
         { yards = 0,  spells = { 2973, 1495 } },                     -- Raptor Strike, Mongoose Bite
     },
 })

@@ -195,7 +195,7 @@ local function BuildAbout(p)
     local help = UI.Hint(p, "", App.CONTENT_W)
     help:SetPoint("TOPLEFT", 0, -254)
     help:SetSpacing(3)
-    ns.Paint(function() help:SetText(ns.CommandHelpText and ns.CommandHelpText() or "") end)
+    ns.Paint(function() help:SetText(ns.CommandHelpText and ns.CommandHelpText(ns.HEX.accent) or "") end)
 end
 
 

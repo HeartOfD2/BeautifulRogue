@@ -20,4 +20,5 @@ ns.RegisterClass("PRIEST", {
     range = {
         { yards = 30, spells = { 585, 589, 8092 }, interact = 4 },   -- Smite, Shadow Word: Pain, Mind Blast
     },
+    help = { 2050, 2054, 2060, 2061, 139, 17 },   -- Lesser Heal, Heal, Greater Heal, Flash Heal, Renew, Power Word: Shield (friendly zone)
 })

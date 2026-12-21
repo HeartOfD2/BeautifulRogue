@@ -6,8 +6,16 @@
 --       comboPoints = true,                 -- shows the combo point part
 --       comboPowerType = "ENERGY",           -- optional: dimmed unless the player has this power type (druid forms)
 --       cooldowns = { { key, ids = { rank IDs }, dur = buff seconds (optional) } },
---       range = { { yards, spells = { IDs }, interact = CheckInteractDistance index } },
+--       range = { { yards, spells = { IDs }, interact = CheckInteractDistance index, secondary = true, min = yards } },
+--       primary = "melee" | "ranged",       -- optional: the working range (default: "melee" when a band has yards = 0)
+--       help = { IDs },                      -- optional: friendly-target spells (the range zone of healers)
 --   })
+--
+-- Range bands feed the range display. Band 0 is the melee zone (0-5 yd). Every other band is a measuring source and,
+-- for a ranged pack, a primary zone. A band with secondary = true is a zone of its own that only counts while its
+-- spell is usable right now (known, right weapon, resource, no cooldown); min = <yd> is its minimum range, used when
+-- the client reports none (Throw: 8). Without those fields a band of a melee pack (Blind, Sap) is only a measuring
+-- source. The gap between zones and everything beyond the last zone follow from these fields; nothing else is needed.
 --
 -- Spell IDs are rank 1; a spell only shows once the character knows it, and
 -- every name comes from the client, so all of this works in any language.

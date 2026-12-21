@@ -24,8 +24,8 @@ ns.RegisterClass("ROGUE", {
     -- spells without a cooldown of their own that show the global cooldown (GCD bar)
     gcdRef = { 1752, 1758 },
     range = {
-        { yards = 30, spells = { 2764, 2480, 7918, 7919 }, interact = 4 },   -- Throw, Shoot Bow/Gun/Crossbow
-        { yards = 10, spells = { 2094, 6770 }, interact = 3 },               -- Blind, Sap
+        { yards = 30, spells = { 2764, 2480, 7918, 7919 }, interact = 4, secondary = true, min = 8 },   -- Throw, Shoot Bow/Gun/Crossbow (zone 8-30, only while usable)
+        { yards = 10, spells = { 2094, 6770 }, interact = 3 },               -- Blind, Sap (a measuring source, no zone of its own)
         { yards = 0,  spells = { 1752, 1776, 1766, 53 } },                   -- Sinister Strike, Gouge, Kick, Backstab
     },
 })

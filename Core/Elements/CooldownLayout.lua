@@ -17,11 +17,20 @@ local function IsCustomKey(k)
     return prefix ~= nil and prefix ~= "book"
 end
 
+-- a spellbook key that can never come back: once a scan has completed, the client does not know the
+-- spell, or another entry stands for the same ability (another rank, or a class package lists it now).
+-- An ability that is only unlearned is not stale.
+function CD:IsStaleBook(key)
+    if not self.bookBuilt or not IsBookKey(key) or self.entries[key] then return false end
+    local name = ns.SpellName(tonumber(key:sub(6)))
+    return name == nil or self.byName[name] ~= nil
+end
+
 -- The saved order keeps keys whose entry does not exist right now: at login the
 -- HUD lays out before the entries are built, the spellbook and the modules add
 -- theirs later, and an ability may be unlearned for a while. Dropping them would
 -- put them back at their default place. Only removed own entries leave the list,
--- and stale "book:" keys once the spellbook scan has completed.
+-- and stale "book:" keys (CD:IsStaleBook).
 -- Callers skip keys without an entry.
 function CD:Order()
     local defaults = {}
@@ -40,8 +49,7 @@ function CD:Order()
     local saved = Settings().order
     if type(saved) == "table" then
         for _, k in ipairs(saved) do
-            local staleBook = self.bookBuilt and type(k) == "string" and IsBookKey(k) and not self.entries[k]
-            if type(k) == "string" and not seen[k] and not staleBook and (custom[k] or not IsCustomKey(k)) then
+            if type(k) == "string" and not seen[k] and not self:IsStaleBook(k) and (custom[k] or not IsCustomKey(k)) then
                 seen[k] = true
                 order[#order + 1] = k
             end

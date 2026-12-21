@@ -19,11 +19,13 @@ end
 -- fn() returns a line (or nil) for /ef status
 function ns.AddStatus(fn) statusLines[#statusLines + 1] = fn end
 
-function ns.CommandHelpText()
+-- hex: the colour of the commands; without it the plain accent (chat). On our own pages pass ns.HEX.accent.
+function ns.CommandHelpText(hex)
+    hex = hex or ns.HEX.accentBrand
     local lines = {}
     for _, def in ipairs(order) do
         if def.help then
-            lines[#lines + 1] = ns.Colorize(ns.HEX.accentBrand, "/ef " .. def.names[1]) .. "  " .. def.help
+            lines[#lines + 1] = ns.Colorize(hex, "/ef " .. def.names[1]) .. "  " .. def.help
         end
     end
     return table.concat(lines, "\n")

@@ -271,9 +271,12 @@ end
 function CD:CheckWaiting()
     if not next(waiting) then return end
     for e in pairs(waiting) do
-        if CD.entries[e.key] ~= e or not CD:IsAvailable(e) then
-            waiting[e] = nil
-            e.waiting = nil
+        if CD.entries[e.key] ~= e then
+            CD.ClearWaiting(e)
+        elseif not CD:IsAvailable(e) then
+            CD.ClearWaiting(e)
+            CD.SetState(e, "ready")   -- unlearned: no active look left over when it is learned again
+            e.synced = nil            -- and CD:Sync then asks for its cooldown again
         elseif WaitsForUse(e, e.castID) == false then
             waiting[e] = nil
             e.waiting = nil
