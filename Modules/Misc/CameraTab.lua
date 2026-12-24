@@ -8,7 +8,7 @@ local Camera = Misc.Camera
 
 local W = 300
 
-Misc.AddTab("camera", L["Camera"], function(frame)
+Misc.AddTab("camera", L["Camera"], function(frame, width)
     local widgets, sliders = {}, {}
     local function Put(w, y)
         w:SetPoint("TOPLEFT", 0, y)
@@ -28,7 +28,7 @@ Misc.AddTab("camera", L["Camera"], function(frame)
     UI.Label(frame, L["FAST ZOOM"], 0, 0)
     Put(UI.CheckRow(frame, L["Fast zoom"],
         function() return Camera.Get("on") end, function(v) Camera.Set("on", v) Dim() end, W), -20)
-    local hint = UI.Hint(frame, L["Turn the mouse wheel quickly to cover much more distance; turn it slowly for small steps."], 600)
+    local hint = UI.Hint(frame, L["Turn the mouse wheel quickly to cover much more distance; turn it slowly for small steps."], width)
     hint:SetPoint("TOPLEFT", 0, -50)
     Slider(L["Base step"], "base", -86, "%.2f")
     Slider(L["Acceleration"], "accel", -126, "%.1f")
@@ -43,7 +43,7 @@ Misc.AddTab("camera", L["Camera"], function(frame)
         Misc:Apply()
         frame:Refresh()
     end), -268)
-    local off = UI.Hint(frame, L["Switching off puts the game's own zoom back; /reload leaves nothing of the change behind."], 600)
+    local off = UI.Hint(frame, L["Switching off puts the game's own zoom back; /reload leaves nothing of the change behind."], width)
     off:SetPoint("TOPLEFT", 0, -306)
 
     function frame:Refresh()

@@ -186,7 +186,7 @@ local health = HUD:Register({
     key = "health", order = 10, height = 20,
     label = L["Health bar"],
     style = { height = 20, colorMode = "default", texture = "fade", textSize = 12, textAlign = "CENTER", showText = true,
-              warn = true, warnPct = 30 },
+              warn = true, warnPct = 30, menu = false },
     Build = function(self, parent)
         local bar = MakeBar(parent, T.health, 12, "health")
         -- warning zone: the left 30% of the empty track glows red. It sits under
@@ -260,6 +260,59 @@ function health:ApplyStyle()
 end
 
 health.Refresh = health.Update
+
+-- Right-click on the bar opens the game's own menu for the player (style field "menu", off by default), so the player's
+-- unit frame can be hidden. Only a secure action opens it with working entries (Set Focus ...), and unit buttons
+-- (SecureUnitButtonTemplate) drop "togglemenu" without a click binding: hence an action button over the bar. It exists from
+-- the first time the option is on; from then on the frame is protected and its layout waits for the end of a fight.
+local MENU_VISIBILITY = {   -- the button goes with the frame (hud.hide): nothing invisible may catch a click
+    combat = "[combat] show; hide",
+    target = "[@target,exists] show; hide",
+    vehicle = "[vehicleui] hide; [@vehicle,exists] hide; show",
+}
+local menuPending = false
+
+local function MakeMenuButton(bar)
+    local b = CreateFrame("Button", "BeautifulRogueHealthMenu", HUD.frame, "SecureActionButtonTemplate")
+    b:SetFrameLevel(bar:GetFrameLevel() + 5)
+    b:RegisterForClicks("RightButtonUp")
+    b:SetAttribute("unit", "player")
+    b:SetAttribute("*type2", "togglemenu")
+    b:SetAttribute("useOnKeyDown", false)   -- on release, whatever "cast on key down" says
+    if b.SetPassThroughButtons then b:SetPassThroughButtons("LeftButton", "MiddleButton", "Button4", "Button5") end
+    return b
+end
+
+function health:OnPlaced(y, height) self.menuY, self.menuHeight = y, height end
+
+function health:UpdateMenu()
+    menuPending = false
+    local b = self.menuButton
+    local on = self.shown and self.menuY and HUD:Get("health", "menu") and true or false
+    if not (on or b) then return end
+    if ns.InCombat() then menuPending = true return end
+    if not b then
+        b = MakeMenuButton(self.region)
+        self.menuButton, self.secure = b, true
+    end
+    UnregisterStateDriver(b, "visibility")
+    local h = ns.Char().hud
+    if not (on and h.locked) then b:Hide() return end   -- unlocked: the frame itself is dragged
+    b:ClearAllPoints()
+    b:SetPoint("TOPLEFT", HUD.frame, "TOPLEFT", 0, self.menuY)
+    b:SetSize(HUD.WIDTH, self.menuHeight)
+    local when = not HUD.preview and MENU_VISIBILITY[h.hide or "never"]
+    if when then
+        RegisterStateDriver(b, "visibility", ("[mod:%s] show; %s"):format((h.holdKey or "ALT"):lower(), when))
+    else
+        b:Show()
+    end
+end
+
+for _, msg in ipairs({ "LAYOUT_APPLIED", "HUD_SETTINGS_CHANGED", "HUD_PREVIEW_CHANGED" }) do
+    ns.On(msg, function() if ns.ready then health:UpdateMenu() end end)
+end
+ns.RegisterEvent("PLAYER_REGEN_ENABLED", function() if menuPending then health:UpdateMenu() end end)
 
 -- ---------------------------------------------------------------------------
 -- Resource (mana, rage, energy ...)

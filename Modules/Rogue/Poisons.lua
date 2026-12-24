@@ -486,7 +486,7 @@ function el:NextMissing()
 end
 
 -- the hand label (MH/OH) gives way when the stone button leaves too little room
-local function FitLabel(tile, stone)
+function el.FitLabel(tile, stone)
     if not stone then
         tile.label:SetShown(true)
         return
@@ -592,7 +592,7 @@ function el:Draw()
                 text = ns.Colorize(HEX.hudMuted, "—")
             end
             tile.value:SetText(text)
-            FitLabel(tile, self.stoneOn)
+            self.FitLabel(tile, self.stoneOn)
             ns.SetEdgeColor(tile, (low or state == 2) and T.hudAlert or nil)
             tile.value:SetAlpha(1)
         end

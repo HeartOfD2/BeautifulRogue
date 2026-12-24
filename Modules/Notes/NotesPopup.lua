@@ -6,7 +6,7 @@ local _, ns = ...
 local L, T, HEX, UI, App, Text, Muted = ns.L, ns.T, ns.HEX, ns.UI, ns.App, ns.Text, ns.Muted
 local Notes = ns.Notes
 local Stamp, Untitled, DB, NewNote, RemoveNote = Notes.Stamp, Notes.Untitled, Notes.DB, Notes.NewNote, Notes.RemoveNote
-local Discard, Touch, Latest, DisplayName, TargetKey = Notes.Discard, Notes.Touch, Notes.Latest, Notes.DisplayName, Notes.TargetKey
+local Discard, Touch, Latest, DisplayName = Notes.Discard, Notes.Touch, Notes.Latest, Notes.DisplayName
 local Player, EnsurePlayer, DropPlayerIfEmpty, Changed = Notes.Player, Notes.EnsurePlayer, Notes.DropPlayerIfEmpty, Notes.Changed
 
 -- ---------------------------------------------------------------------------
@@ -259,7 +259,7 @@ end
 
 RefreshPopup = function()
     if not ns.ready then return end
-    local key, info = TargetKey()
+    local key, info = Notes.TargetKey()
     if key ~= popKey then
         -- leaving a player: drop a note that was created but never written
         local p = Player(popKey)
@@ -294,7 +294,7 @@ RefreshPopup = function()
 end
 
 NoteForTarget = function()
-    local key, info = TargetKey()
+    local key, info = Notes.TargetKey()
     if not key then
         Status(L["Target a player first."], true)
         ns.Print(L["Target a player first."])

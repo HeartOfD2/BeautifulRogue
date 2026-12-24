@@ -8,7 +8,7 @@ local Copy = Misc.ChatCopy
 
 local W = 300
 
-Misc.AddTab("chatcopy", L["Copy chat"], function(frame)
+Misc.AddTab("chatcopy", L["Copy chat"], function(frame, width)
     local widgets, dim = {}, {}
     local function Put(w, y, dimmed, x)
         w:SetPoint("TOPLEFT", x or 0, y)
@@ -25,10 +25,11 @@ Misc.AddTab("chatcopy", L["Copy chat"], function(frame)
     UI.Label(frame, L["COPY CHAT"], 0, 0)
     Put(UI.CheckRow(frame, L["Copy chat icon"],
         function() return Copy.Get("on") end, function(v) Copy.Set("on", v) Dim() end, W), -20)
-    local hint = UI.Hint(frame, L["A small icon on every chat window opens its text in a window to select and copy (Ctrl+A, Ctrl+C). Lines the game protects are skipped and counted."], 600)
+    local hint = UI.Hint(frame, L["A small icon on every chat window opens its text in a window to select and copy (Ctrl+A, Ctrl+C). Lines the game protects are skipped and counted."], width)
     hint:SetPoint("TOPLEFT", 0, -50)
 
     local X = 330   -- second column
+    local W2 = width - X
     UI.Label(frame, L["ICON"], 0, -96)
     Put(UI.Dropdown(frame, {
         { "TOPLEFT", L["Top left"] },
@@ -37,7 +38,7 @@ Misc.AddTab("chatcopy", L["Copy chat"], function(frame)
         { "BOTTOMRIGHT", L["Bottom right"] },
     }, function() return Copy.Get("corner") end, function(v) Copy.Set("corner", v) end, W), -118, true)
     Put(UI.CheckRow(frame, L["Only on mouse over"],
-        function() return Copy.Get("hover") end, function(v) Copy.Set("hover", v) end, W), -118, true, X)
+        function() return Copy.Get("hover") end, function(v) Copy.Set("hover", v) end, W2), -118, true, X)
     local r = Copy.RANGES
     Put(UI.ValueSlider(frame, L["Icon size"], r.iconSize[1], r.iconSize[2], r.iconSize[3],
         function() return Copy.Get("iconSize") end, function(v) Copy.Set("iconSize", v) end, W, "%d"), -156, true)
@@ -46,12 +47,12 @@ Misc.AddTab("chatcopy", L["Copy chat"], function(frame)
     Put(UI.ValueSlider(frame, L["Font size"], r.size[1], r.size[2], r.size[3],
         function() return Copy.Get("size") end, function(v) Copy.Set("size", v) Copy.Refresh() end, W, "%d"), -232, true)
     Put(UI.ValueSlider(frame, L["Line limit"], r.limit[1], r.limit[2], r.limit[3],
-        function() return Copy.Get("limit") end, function(v) Copy.Set("limit", v) Copy.Refresh() end, W, "%d"), -232, true, X)
+        function() return Copy.Get("limit") end, function(v) Copy.Set("limit", v) Copy.Refresh() end, W2, "%d"), -232, true, X)
     Put(UI.CheckRow(frame, L["Timestamps"],
         function() return Copy.Get("time") end, function(v) Copy.Set("time", v) Copy.Refresh() end, W), -276, true)
     Put(UI.CheckRow(frame, L["Channel colors"],
-        function() return Copy.Get("colors") end, function(v) Copy.Set("colors", v) Copy.Refresh() end, W), -276, true, X)
-    local hint2 = UI.Hint(frame, L["Timestamps count from switching on. For clean text when copying, turn the channel colors off."], 600)
+        function() return Copy.Get("colors") end, function(v) Copy.Set("colors", v) Copy.Refresh() end, W2), -276, true, X)
+    local hint2 = UI.Hint(frame, L["Timestamps count from switching on. For clean text when copying, turn the channel colors off."], width)
     hint2:SetPoint("TOPLEFT", 0, -308)
 
     function frame:Refresh()

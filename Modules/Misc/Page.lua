@@ -24,7 +24,9 @@ end
 local function Build(frame)
     local list, items = Misc.Tabs(), {}
     for _, t in ipairs(list) do items[#items + 1] = { t.key, t.label } end
-    row = UI.Tabs(frame, items, 0, 0, 130, Select)
+    -- all tabs in one row, also in the smallest window (UI.Tabs leaves 4 px between them)
+    local width = math.min(130, math.floor((ns.App.CONTENT_W + 4) / #items) - 4)
+    row = UI.Tabs(frame, items, 0, 0, width, Select)
     for _, t in ipairs(list) do
         local f = CreateFrame("Frame", nil, frame)
         f:SetPoint("TOPLEFT", 0, -36)

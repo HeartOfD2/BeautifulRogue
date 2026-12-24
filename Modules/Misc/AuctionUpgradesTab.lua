@@ -9,7 +9,7 @@ local A = Misc.AuctionUpgrades
 
 local W = 300
 
-Misc.AddTab("auction", L["Auction House"], function(frame)
+Misc.AddTab("auction", L["Auction House"], function(frame, width)
     local widgets, dim = {}, {}
     local function Put(w, y, dimmed, x)
         w:SetPoint("TOPLEFT", x or 0, y)
@@ -31,15 +31,16 @@ Misc.AddTab("auction", L["Auction House"], function(frame)
     UI.Label(frame, L["AUCTION HOUSE"], 0, 0)
     switch = Put(UI.CheckRow(frame, L["Pawn upgrades in the Auction House"],
         function() return A.SwitchOn() and A.PawnLoaded() end, function(v) A.SetSwitch(v) Dim() end, W), -20)
-    local hint = UI.Hint(frame, L["Shows Pawn's upgrade percent and the percent per gold on every row of the Auction House list, with a filter and sorting next to its Filter button. Needs the addon Pawn."], 600)
+    local hint = UI.Hint(frame, L["Shows Pawn's upgrade percent and the percent per gold on every row of the Auction House list, with a filter and sorting next to its Filter button. Needs the addon Pawn."], width)
     hint:SetPoint("TOPLEFT", 0, -50)
 
     local X = 330   -- second column
+    local W2 = width - X
     UI.Label(frame, L["FILTER"], 0, -104)
     Put(UI.CheckRow(frame, L["Only show upgrades"],
         function() return A.Setting("enabled") end, function(v) A.SetEnabled(v) end, W), -126, true)
     Put(UI.ValueSlider(frame, L["Minimum upgrade"], 0, 100, 1,
-        function() return math.min(100, A.Setting("minPercent")) end, function(v) A.SetMinPercent(v) end, W, "%d %%"),
+        function() return math.min(100, A.Setting("minPercent")) end, function(v) A.SetMinPercent(v) end, W2, "%d %%"),
         -126, true, X)
     UI.Label(frame, L["ORDER"], 0, -176)
     Put(UI.Dropdown(frame, {
@@ -53,9 +54,9 @@ Misc.AddTab("auction", L["Auction House"], function(frame)
         local items = {}
         for _, choice in ipairs(A.ScaleChoices()) do items[#items + 1] = { choice.name, choice.label } end
         return items
-    end, function() return A.Setting("scale") end, function(v) A.SetScale(v) end, W), -198, true, X)
+    end, function() return A.Setting("scale") end, function(v) A.SetScale(v) end, W2), -198, true, X)
 
-    local status = UI.Hint(frame, "", 600)
+    local status = UI.Hint(frame, "", width)
     status:SetPoint("TOPLEFT", 0, -240)
 
     function frame:Refresh()

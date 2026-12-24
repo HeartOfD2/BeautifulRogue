@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.0 (2026-12-25)
+
+- New: Layout › Health bar › Right-click opens your unit menu: the same menu as on your unit frame, so you can hide that one. Off by default.
+- Fixed: the Auction House tab of the Miscellaneous page and the line limit of Copy chat stuck out of the window at its normal size.
+
 ## 1.15.0 (2026-12-21)
 
 - New: the range display is a ruler. It shows the measured distance in steps (for example 10–15) and lights the step your target stands in, with colours for melee, your ranged abilities and the gap between them. It uses more checks than before (your spells, range items and interact distances), so the steps are finer. The bands of the older versions are still there: Layout › Range display › Look › Bands.

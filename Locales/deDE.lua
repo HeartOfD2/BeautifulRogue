@@ -439,6 +439,8 @@ L["Hold the left mouse button and move up or down."] = "Linke Maustaste gedrück
 L["Left"] = "Links"
 L["Mana, rage or energy: the bar follows your current resource."] = "Mana, Wut oder Energie: Die Leiste folgt deiner aktuellen Ressource."
 L["Mark the warning zone and pulse below it"] = "Warnzone markieren und darunter pulsieren"
+L["Right-click opens your unit menu"] = "Rechtsklick öffnet dein Einheitenmenü"
+L["The same menu as a right-click on your unit frame, so you can hide that one. Works in combat too; left-clicks go through the bar."] = "Dasselbe Menü wie beim Rechtsklick auf dein Unit Frame; das kannst du damit ausblenden. Geht auch im Kampf; Linksklicks gehen durch die Leiste hindurch."
 L["More colors ..."] = "Weitere Farben ..."
 L["On this bar: %d cooldowns, %d per row. More wrap into a new row; a second bar takes them instead."] = "Auf dieser Leiste: %d Cooldowns, %d pro Reihe. Weitere rutschen in eine neue Reihe; eine zweite Leiste nimmt sie stattdessen auf."
 L["Only cooldowns that are running stand out."] = "Nur laufende Cooldowns fallen auf."
@@ -823,6 +825,12 @@ L["Emerald"] = "Smaragd"
 L["Ember"] = "Glut"
 L["High contrast"] = "Hoher Kontrast"
 L["Rosé"] = "Rosé"
+
+-- What's new 1.16.0
+L["Your unit menu on the health bar"] = "Dein Einheitenmenü am Lebensbalken"
+L["Layout › Health bar › Right-click opens your unit menu: the same menu as on your unit frame, in combat too. So you can hide that frame. Off by default."] = "Layout › Lebensbalken › Rechtsklick öffnet dein Einheitenmenü: dasselbe Menü wie am Einheitenfenster, auch im Kampf. So kannst du das Einheitenfenster ausblenden. Zuerst ausgeschaltet."
+L["Fixed: Miscellaneous page"] = "Behoben: Seite „Verschiedenes“"
+L["The Auction House tab and the line limit of Copy chat fit into the window at its normal size."] = "Der Reiter „Auktionshaus“ und die Zeilenzahl bei „Chat kopieren“ passen bei normaler Fenstergröße ins Fenster."
 
 -- What's new 1.15.0
 L["Range display as a ruler"] = "Reichweite als Lineal"

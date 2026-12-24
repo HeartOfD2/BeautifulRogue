@@ -15,6 +15,13 @@ local L, T, UI, App = ns.L, ns.T, ns.UI, ns.App
 
 local NOTES = {
     {
+        version = "1.16.0", date = "2026-12-25",
+        entries = {
+            { L["Your unit menu on the health bar"], L["Layout › Health bar › Right-click opens your unit menu: the same menu as on your unit frame, in combat too. So you can hide that frame. Off by default."] },
+            { L["Fixed: Miscellaneous page"], L["The Auction House tab and the line limit of Copy chat fit into the window at its normal size."] },
+        },
+    },
+    {
         version = "1.15.0", date = "2026-12-21",
         entries = {
             { L["Range display as a ruler"], L["The range to your target in fine steps, coloured by melee, your ranged abilities and the gap between them. Prefer the old look? Layout › Range display › Look › Bands."] },

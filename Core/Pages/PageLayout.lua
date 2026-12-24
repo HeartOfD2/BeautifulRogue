@@ -462,6 +462,8 @@ local function BuildLayout(p)
         local panel = Panel("health", L["Health"])
         Slider(panel, "health", "height", L["Height"], 10, 36)
         EdgeCheck(panel, "health")
+        Check(panel, "health", "menu", L["Right-click opens your unit menu"],
+            L["The same menu as a right-click on your unit frame, so you can hide that one. Works in combat too; left-clicks go through the bar."])
         ColorRow(panel, "health", L["Default"], function() return T.health end, true)
         TextBlock(panel, "health", "health", { 300, 471 })
         Section(panel, L["LOW HEALTH"])

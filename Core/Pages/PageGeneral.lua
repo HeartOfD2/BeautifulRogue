@@ -55,7 +55,7 @@ local function BuildGeneral(p)
         { "target",  L["Without a target"] },
         { "vehicle", L["In a vehicle"] },
     }, function() return ns.Char().hud.hide or "never" end,
-    function(v) ns.Char().hud.hide = v RefreshHold() end, 160)
+    function(v) ns.Char().hud.hide = v RefreshHold() ns.Fire("HUD_SETTINGS_CHANGED") end, 160)
     hideBox:SetPoint("TOPLEFT", 90, -144)
     holdLbl = ns.Text(p, 12)
     holdLbl:SetPoint("TOPLEFT", 0, -176)
@@ -65,6 +65,7 @@ local function BuildGeneral(p)
         local i = ns.IndexOf(keys, ns.Char().hud.holdKey) or 0
         ns.Char().hud.holdKey = keys[i % #keys + 1]
         RefreshHold()
+        ns.Fire("HUD_SETTINGS_CHANGED")
     end)
     holdBtn:SetPoint("TOPLEFT", 180, -172)
     holdHint = UI.Hint(p, L["While hidden, holding this key shows the frame. Unlocked, the frame always shows."], 250)

@@ -8,7 +8,7 @@ local Chat = Misc.ChatHide
 
 local W = 300
 
-Misc.AddTab("chathide", L["Hide chat"], function(frame)
+Misc.AddTab("chathide", L["Hide chat"], function(frame, width)
     local widgets, anchor = {}, {}
     local function Put(w, y, dim)
         w:SetPoint("TOPLEFT", 0, y)
@@ -25,7 +25,7 @@ Misc.AddTab("chathide", L["Hide chat"], function(frame)
     UI.Label(frame, L["HIDE CHAT"], 0, 0)
     Put(UI.CheckRow(frame, L["Hide chat button"],
         function() return Chat.Get("on") end, function(v) Chat.Set("on", v) Dim() end, W), -20)
-    local hint = UI.Hint(frame, L["A button hides the chat windows, their tabs, the input box and the chat menu buttons. Enter, Edit Mode or a click bring them back."], 600)
+    local hint = UI.Hint(frame, L["A button hides the chat windows, their tabs, the input box and the chat menu buttons. Enter, Edit Mode or a click bring them back."], width)
     hint:SetPoint("TOPLEFT", 0, -50)
 
     UI.Label(frame, L["ANCHOR"], 0, -96)

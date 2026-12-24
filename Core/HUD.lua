@@ -36,6 +36,7 @@ local function Settings() return ns.Char().hud end
 --   def:Build(parent)                   creates def.region (once)
 --   def.height                          stacked height (default Place)
 --   def:Place(y) -> usedHeight          custom placement (optional)
+--   def:OnPlaced(y, height)             after the default placement (optional)
 --   def:IsAvailable() -> ok, reason     class/module checks (optional)
 --   def.secure                          has protected children: no layout in combat
 --   def:OnUpdate(elapsed), def:Refresh() optional hooks
@@ -299,6 +300,7 @@ function HUD:ApplyLayout()
                 local h = self:Height(def)
                 def.region:SetHeight(h)
                 def.region:Show()
+                if def.OnPlaced then def:OnPlaced(y, h) end
                 used = h + (def.ExtraHeight and def:ExtraHeight() or 0)   -- space below the region (part's own add-on)
             end
         end
