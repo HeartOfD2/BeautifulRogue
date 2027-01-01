@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.1 (2027-01-01)
+
+- Maintenance: the interface code shared with the other Beautiful addons is up to date. Nothing changes in how the addon looks or behaves.
+
 ## 1.16.0 (2026-12-25)
 
 - New: Layout › Health bar › Right-click opens your unit menu: the same menu as on your unit frame, so you can hide that one. Off by default.
